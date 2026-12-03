@@ -18,6 +18,9 @@ struct WorkDay: Codable, Equatable {
     var end: Date
     /// Onbetaalde pauze in minuten.
     var breakMinutes: Int
+    /// Vaste pauzetijd: wanneer je pauze begint. `nil` = geen vaste tijd (pauze gelijk over de dag verdeeld).
+    /// Met een vaste tijd staat de teller stil tijdens de pauze.
+    var breakStart: Date? = nil
 
     // MARK: Reizen (krijg je in één keer bij het begin van je dag)
 
@@ -54,9 +57,28 @@ struct WorkDay: Codable, Equatable {
         effectiveEnd.timeIntervalSince(start)
     }
 
+    /// De vaste pauze als tijdvak binnen je werkdag, of `nil` als je geen vaste pauzetijd hebt.
+    /// Valt de pauze deels buiten je werktijd, dan telt alleen het deel erbinnen.
+    var breakInterval: DateInterval? {
+        guard var begin = breakStart, breakMinutes > 0 else { return nil }
+        // Nachtdienst: pauze na middernacht ligt op de volgende dag.
+        if begin < start { begin.addTimeInterval(24 * 60 * 60) }
+        let from = max(begin, start)
+        let to = min(begin.addingTimeInterval(Double(breakMinutes) * 60), effectiveEnd)
+        guard to > from else { return nil }
+        return DateInterval(start: from, end: to)
+    }
+
     /// Hoeveel seconden je betaald werkt: totale tijd min pauze.
     var paidSeconds: TimeInterval {
-        max(0, shiftDuration - Double(breakMinutes) * 60)
+        if let breakInterval { return shiftDuration - breakInterval.duration }
+        return max(0, shiftDuration - Double(breakMinutes) * 60)
+    }
+
+    /// Of je op moment `date` pauze hebt (alleen bij een vaste pauzetijd).
+    func isOnBreak(at date: Date) -> Bool {
+        guard let breakInterval else { return false }
+        return date >= breakInterval.start && date < breakInterval.end
     }
 
     // MARK: - Geld
@@ -100,11 +122,18 @@ struct WorkDay: Codable, Equatable {
     }
 
     /// Hoe ver je in je werkdag bent: 0 (nog niet begonnen) tot 1 (klaar).
-    /// De pauze is in de basisversie gelijk over de dag verdeeld.
+    /// - Met een vaste pauzetijd: alleen gewerkte tijd telt, dus tijdens de pauze staat dit stil.
+    /// - Zonder: de pauze is gelijk over de dag verdeeld.
     func progress(at date: Date) -> Double {
         guard shiftDuration > 0 else { return 0 }
-        let elapsed = date.timeIntervalSince(start)
-        return min(1, max(0, elapsed / shiftDuration))
+        let elapsed = min(shiftDuration, max(0, date.timeIntervalSince(start)))
+        if let breakInterval {
+            guard paidSeconds > 0 else { return date >= effectiveEnd ? 1 : 0 }
+            // Hoeveel van de pauze al voorbij is op `date`.
+            let breakDone = max(0, min(date, breakInterval.end).timeIntervalSince(breakInterval.start))
+            return min(1, max(0, (elapsed - breakDone) / paidSeconds))
+        }
+        return elapsed / shiftDuration
     }
 
     /// Hoeveel je op moment `date` al verdiend hebt.
@@ -160,6 +189,7 @@ struct WorkDay: Codable, Equatable {
         var copy = self
         copy.start = sameTime(start)
         copy.end = sameTime(end)
+        copy.breakStart = breakStart.map(sameTime)
         return copy
     }
 }
@@ -176,6 +206,7 @@ extension WorkDay {
             start: try c.decode(Date.self, forKey: .start),
             end: try c.decode(Date.self, forKey: .end),
             breakMinutes: try c.decode(Int.self, forKey: .breakMinutes),
+            breakStart: try c.decodeIfPresent(Date.self, forKey: .breakStart),
             kilometers: try c.decodeIfPresent(Double.self, forKey: .kilometers) ?? 0,
             kilometerRate: try c.decodeIfPresent(Double.self, forKey: .kilometerRate) ?? WorkDay.defaultKilometerRate,
             travelMinutes: try c.decodeIfPresent(Int.self, forKey: .travelMinutes) ?? 0,

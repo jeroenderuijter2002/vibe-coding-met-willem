@@ -53,7 +53,8 @@ Een iPhone-app waarmee je live ziet hoeveel geld je vandaag al verdiend hebt, me
 Ideeën, nog niet gekozen:
 - [x] Weekrooster: per weekdag werkdag ja/nee, tijden, pauze en reizen. Vult het startscherm in
   (je tikt zelf op Start). Loon, BTW en tarieven komen van je vorige dag. Instellingen → Weekrooster.
-- Pauze op een vast tijdstip (de teller staat dan stil tijdens de pauze)
+- [x] Vaste pauzetijd (aan/uit): de teller staat stil tijdens de pauze, met "Pauze tot 12:30" en afteller.
+  Ook per dag in het weekrooster. Uit = pauze gelijk over de dag verdeeld (zoals eerst).
 - [x] "Start nu"-knop: dag direct laten beginnen
 - [x] Eén "Start mijn dag"-knop die je ingevulde begintijd volgt: start je later (bijv. 7:30 i.p.v. 7:00),
   dan telt de teller terug vanaf 7:00 en loopt hij gelijk met je echte werkdag. "Begin nu" blijft als uitzondering.

@@ -82,6 +82,12 @@ private struct DayScheduleView: View {
                     DatePicker("Begintijd", selection: time(day.startMinutes), displayedComponents: .hourAndMinute)
                     DatePicker("Eindtijd", selection: time(day.endMinutes), displayedComponents: .hourAndMinute)
                     DurationPickerRow(title: "Pauze", minutes: day.breakMinutes, maxHours: 4)
+                    if day.wrappedValue.breakMinutes > 0 {
+                        Toggle("Vaste pauzetijd", isOn: hasFixedBreak)
+                        if let minutes = Binding(day.breakStartMinutes) {
+                            DatePicker("Pauze begint om", selection: time(minutes), displayedComponents: .hourAndMinute)
+                        }
+                    }
                 }
 
                 Section("Reizen") {
@@ -119,6 +125,12 @@ private struct DayScheduleView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .onChange(of: week.days[index]) { copied = false }
+    }
+
+    /// Aan = vaste pauzetijd (standaard 12:00), uit = geen vaste tijd.
+    private var hasFixedBreak: Binding<Bool> {
+        Binding(get: { day.wrappedValue.breakStartMinutes != nil },
+                set: { day.wrappedValue.breakStartMinutes = $0 ? 12 * 60 : nil })
     }
 
     /// Koppelt een tijd in "minuten na middernacht" aan een DatePicker.

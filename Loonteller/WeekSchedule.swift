@@ -9,6 +9,8 @@ struct DaySchedule: Codable, Equatable {
     /// Eindtijd in minuten na middernacht (16:00 = 960).
     var endMinutes: Int = 16 * 60
     var breakMinutes: Int = 30
+    /// Vaste pauzetijd in minuten na middernacht (12:00 = 720), of `nil` voor geen vaste tijd.
+    var breakStartMinutes: Int? = nil
     /// Kilometers heen en terug samen.
     var kilometers: Double = 0
     /// Reistijd heen en terug samen, in minuten.
@@ -32,6 +34,7 @@ struct DaySchedule: Codable, Equatable {
         copy.start = Self.date(startMinutes, on: day)
         copy.end = Self.date(endMinutes, on: day)
         copy.breakMinutes = breakMinutes
+        copy.breakStart = breakStartMinutes.map { Self.date($0, on: day) }
         copy.kilometers = kilometers
         copy.travelMinutes = travelMinutes
         copy.unpaidTravelMinutes = unpaidTravelMinutes

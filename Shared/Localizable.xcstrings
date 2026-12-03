@@ -192,6 +192,16 @@
         }
       }
     },
+    "De teller staat stil tijdens je pauze.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The counter pauses during your break."
+          }
+        }
+      }
+    },
     "Decimalen": {
       "localizations": {
         "en": {
@@ -425,6 +435,46 @@
         }
       }
     },
+    "Pauze begint om": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break starts at"
+          }
+        }
+      }
+    },
+    "Pauze om %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break at %@"
+          }
+        }
+      }
+    },
+    "Pauze tot %@ · nog %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break until %1$@ · %2$@ left"
+          }
+        }
+      }
+    },
+    "Pauze ☕️ – de teller staat stil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break ☕️ – the counter is paused"
+          }
+        }
+      }
+    },
     "Per dag (ex BTW)": {
       "localizations": {
         "en": {
@@ -575,6 +625,16 @@
         }
       }
     },
+    "Vaste pauzetijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed break time"
+          }
+        }
+      }
+    },
     "Verdiend tot nu toe": {
       "localizations": {
         "en": {
@@ -691,6 +751,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "See how much you've earned today."
+          }
+        }
+      }
+    },
+    "Zonder vaste pauzetijd wordt je pauze gelijk over de dag verdeeld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a fixed break time, your break is spread evenly over the day."
           }
         }
       }

@@ -142,11 +142,27 @@ struct CounterView: View {
             .font(.footnote)
             .foregroundStyle(.white.opacity(0.6))
 
-            if now >= workDay.start && now < workDay.effectiveEnd {
+            if let pause = workDay.breakInterval, workDay.isOnBreak(at: now) {
+                // Tijdens de vaste pauze: de teller staat stil, aftellen tot het einde van de pauze.
+                Label {
+                    Text("Pauze tot \(Text(pause.end, style: .time)) · nog \(Text(timerInterval: now...pause.end, countsDown: true))")
+                        .monospacedDigit()
+                } icon: {
+                    Image(systemName: "cup.and.saucer.fill")
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.accentLight)
+            } else if now >= workDay.start && now < workDay.effectiveEnd {
                 Text("Nog \(Text(timerInterval: now...workDay.effectiveEnd, countsDown: true)) te gaan")
                     .monospacedDigit()
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.6))
+            }
+
+            if let pause = workDay.breakInterval, now < pause.start {
+                Text("Pauze om \(Text(pause.start, style: .time))")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.45))
             }
         }
     }
@@ -156,6 +172,7 @@ struct CounterView: View {
     private func statusText(at now: Date) -> LocalizedStringKey {
         if now < workDay.start { return "Je dag is nog niet begonnen" }
         if now >= workDay.effectiveEnd { return "Klaar voor vandaag! 🎉" }
+        if workDay.isOnBreak(at: now) { return "Pauze ☕️ – de teller staat stil" }
         return "Verdiend tot nu toe"
     }
 

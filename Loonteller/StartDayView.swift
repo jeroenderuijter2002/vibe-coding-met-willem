@@ -10,6 +10,8 @@ struct StartDayView: View {
     @State private var start: Date
     @State private var end: Date
     @State private var breakMinutes: Int
+    @State private var hasFixedBreak: Bool
+    @State private var breakStart: Date
     // Reizen
     @State private var kilometers: Double?
     @State private var kilometerRate: Double?
@@ -30,6 +32,8 @@ struct StartDayView: View {
         _start = State(initialValue: initial?.start ?? Self.today(hour: 7))
         _end = State(initialValue: initial?.end ?? Self.today(hour: 16))
         _breakMinutes = State(initialValue: initial?.breakMinutes ?? 30)
+        _hasFixedBreak = State(initialValue: initial?.breakStart != nil)
+        _breakStart = State(initialValue: initial?.breakStart ?? Self.today(hour: 12))
         _kilometers = State(initialValue: initial.map(\.kilometers).flatMap { $0 > 0 ? $0 : nil })
         _kilometerRate = State(initialValue: initial?.kilometerRate ?? WorkDay.defaultKilometerRate)
         _travelMinutes = State(initialValue: initial?.travelMinutes ?? 0)
@@ -78,10 +82,25 @@ struct StartDayView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    if breakMinutes > 0 {
+                        Toggle("Vaste pauzetijd", isOn: $hasFixedBreak)
+                        if hasFixedBreak {
+                            DatePicker("Pauze begint om", selection: $breakStart, displayedComponents: .hourAndMinute)
+                        }
+                    }
                 } header: {
                     Text("Werktijden")
                 } footer: {
-                    scheduleNote
+                    VStack(alignment: .leading, spacing: 6) {
+                        if breakMinutes > 0 {
+                            if hasFixedBreak {
+                                Text("De teller staat stil tijdens je pauze.")
+                            } else {
+                                Text("Zonder vaste pauzetijd wordt je pauze gelijk over de dag verdeeld.")
+                            }
+                        }
+                        scheduleNote
+                    }
                 }
 
                 Section {
@@ -221,6 +240,8 @@ struct StartDayView: View {
         start = DaySchedule.date(day.startMinutes, on: now)
         end = DaySchedule.date(day.endMinutes, on: now)
         breakMinutes = day.breakMinutes
+        hasFixedBreak = day.breakStartMinutes != nil
+        if let minutes = day.breakStartMinutes { breakStart = DaySchedule.date(minutes, on: now) }
         kilometers = day.kilometers > 0 ? day.kilometers : nil
         travelMinutes = day.travelMinutes
         unpaidTravelMinutes = day.unpaidTravelMinutes
@@ -258,6 +279,7 @@ struct StartDayView: View {
     private var workDay: WorkDay? {
         guard let amount, amount > 0 else { return nil }
         return WorkDay(payType: payType, amount: amount, start: start, end: end, breakMinutes: breakMinutes,
+                       breakStart: hasFixedBreak && breakMinutes > 0 ? breakStart : nil,
                        kilometers: max(0, kilometers ?? 0),
                        kilometerRate: max(0, kilometerRate ?? 0),
                        travelMinutes: travelMinutes,
@@ -287,7 +309,7 @@ struct DurationPickerRow: View {
         } label: {
             HStack {
                 Text(title)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)  // niet de knopkleur, gewoon wit/zwart
                 Spacer()
                 Text(Duration.seconds(minutes * 60), format: .units(allowed: [.hours, .minutes], width: .abbreviated))
                     .foregroundStyle(isExpanded ? Theme.accent : .secondary)
